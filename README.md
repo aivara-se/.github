@@ -7,6 +7,7 @@ The organisation's shared repository. GitHub reads organisation-wide files from 
 - The default community health files GitHub serves to a repository that does not carry its own: issue and pull request templates, `CONTRIBUTING.md`, `SECURITY.md`.
 - Workflow defaults that every repository is expected to agree with.
 - The organisation's settings baseline, [docs/SETTINGS.md](docs/SETTINGS.md)
+- The organisation's brand: the name's meaning and the rule a product name follows, [docs/BRAND.md](docs/BRAND.md)
 - The organisation's entry file, [AGENTS.md](AGENTS.md), which every repository carries at its root.
 - The organisation's rules of the road for contributors.
 
