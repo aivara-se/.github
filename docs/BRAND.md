@@ -24,7 +24,7 @@ A product is named `AIvara` and one more word, separated by one space: `AIvara <
 - The brand comes first, spelled in full and never shortened.
 - One word follows it, and that word is Swedish.
 - One space joins them: no hyphen, no slash, no capital, no third word.
-- In a domain or a repository the whole name goes lower case and joined: `namn.aivara.se`, `aivara-se/namn`.
+- In a domain or a repository the word stands alone, lower case: `<word>.aivara.se`, `aivara-se/<word>`. The domain taken by the brand itself is `aivara.se`.
 
 The two readings of "vara" are what the theme rests on, and a product's own line says which of them it means. The name does not carry that sentence.
 
