@@ -4,6 +4,21 @@ name: validate-config
 # this repository is pinned to `main`, so every repository runs the same
 # checker. The job reads the caller's settings through the API, so it needs
 # ORG_READ_TOKEN, passed by the caller.
+#
+# The credential is not always there. GitHub does not expose repository or
+# organisation Actions secrets to runs triggered by Dependabot, so on a
+# Dependabot pull request the token arrives empty. The job then cannot read
+# anything, and failing for that reason made every Dependabot pull request
+# unmergeable in the one repository whose required `validate` gates on this
+# job (aivara-se/dispatch#233).
+#
+# So the job states which of the two happened:
+#   - token present  -> run the checker; a finding fails the job.
+#   - token absent   -> skip, with a notice naming why. A check that did not
+#                       run is not a check that passed, and the log says so.
+# The required check on a Dependabot pull request is still the calling
+# repository's own `validate` job; this one no longer turns an absent
+# credential into a red build.
 on:
   workflow_call:
     secrets:
@@ -18,16 +33,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Is the credential available to this run?
+        id: gate
+        env:
+          ORG_READ_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
+        run: |
+          if [ -n "${ORG_READ_TOKEN}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=validate-config skipped::ORG_READ_TOKEN is empty for this run. GitHub does not give Actions secrets to Dependabot-triggered runs, so the settings check cannot read the repository. This is not a pass: the check did not run."
+          fi
+
       - name: Check out the standard
+        if: steps.gate.outputs.available == 'true'
         uses: actions/checkout@v7
         with:
           repository: aivara-se/.github
           ref: main
           path: standard
+
       - uses: oven-sh/setup-bun@v2
+        if: steps.gate.outputs.available == 'true'
         with:
           bun-version: 1.4.4
+
       - name: Validate the repository's settings against docs/SETTINGS.md
+        if: steps.gate.outputs.available == 'true'
         working-directory: standard
         run: bun run scripts/validate-config.ts --repo "${{ github.event.repository.name }}"
         env:
