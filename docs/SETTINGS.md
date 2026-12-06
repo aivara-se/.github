@@ -49,7 +49,9 @@ Everything on the default branch arrives through a pull request, and a push stra
 
 ## Features
 
-Issues are on, and Discussions are off. The wiki and Projects are off: a repository here carries one place to raise and discuss work, and documents are files under review rather than pages outside it.
+Issues are on and Discussions are off. Issues are the inbound channel and nothing else: they carry reports from people outside the organisation, and a report is a claim by an unknown author until an agent reproduces it. The lab's own work — findings, ideas, task plans — lives on the `DEV` board at `https://aivara.atlassian.net` and never as an issue, because an issue is public and a plan there tells a reader what is unfinished and where.
+
+The wiki and Projects are off: documents are files under review rather than pages outside it, and a second tracker beside the board would drift from it.
 
 ## Security
 
