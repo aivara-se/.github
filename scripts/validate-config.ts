@@ -26,9 +26,9 @@ const DOCUMENT = "docs/SETTINGS.md";
  * Every value here is a line of the document. The document says what the
  * organisation requires; this is the same requirement in a form a program can
  * compare against a repository. The queue lands a pull request by rebase, so
- * `required_linear_history` still holds through it. `validate` is the job name in
- * every repository's `.github/workflows/validate.yml`, which is also the name
- * GitHub reports the check under.
+ * `required_linear_history` still holds through it. The required checks are the
+ * job names in every repository's `.github/workflows/validate.yml`, which are
+ * also the names GitHub reports the checks under.
  */
 const BASELINE = {
   repository: {
@@ -77,7 +77,12 @@ const BASELINE = {
       check_response_timeout_minutes: 60,
     },
     required_status_checks: {
-      contexts: ["validate"],
+      contexts: [
+        "validate",
+        "validate-agents",
+        "validate-docs",
+        "validate-config",
+      ],
       strict: true,
     },
   },
@@ -324,22 +329,28 @@ function checkNames(jobs: unknown): string[] {
 /**
  * What a repository's workflow files say about the required gate. A workflow counts
  * when its name is `validate`; the gate then needs one of those to run on pull
- * requests and one of them to report a check named `validate`. Two files may carry
- * the name, so each predicate looks at any of them rather than at all of them.
+ * requests and one of them to report a check for every context in the baseline's
+ * required status checks. Two files may carry the name, so each predicate looks at
+ * any of them rather than at all of them.
  */
 function validateGate(documents: Json[]): {
   named: boolean;
   pullRequest: boolean;
   checkName: boolean;
 } {
-  const named = documents.filter((document) => document.name === "validate");
+  const named = documents.filter(
+    (document) => document.name === BASELINE.workflow.name,
+  );
+  const reported = new Set(
+    named.flatMap((document) => checkNames(document.jobs)),
+  );
   return {
     named: named.length > 0,
     pullRequest: named.some((document) =>
       triggerNames(document.on).includes("pull_request"),
     ),
-    checkName: named.some((document) =>
-      checkNames(document.jobs).includes("validate"),
+    checkName: BASELINE.ruleset.required_status_checks.contexts.every((check) =>
+      reported.has(check),
     ),
   };
 }

@@ -18,7 +18,7 @@ Rebase only: the default branch moves one commit at a time, and a change lands a
 
 The default branch requires a merge queue, so a pull request joins the queue rather than merging on its own.
 
-- The queue tests the merged result on a temporary `merge_group` ref and lands the pull request only after the required `validate` check passes there. Two pull requests that each pass alone are refused together instead of breaking the default branch.
+- The queue tests the merged result on a temporary `merge_group` ref and lands the pull request only after the required checks pass there. Two pull requests that each pass alone are refused together instead of breaking the default branch.
 - `validate` runs on `merge_group` as well as on the pull request, in every repository's workflow of that name. A workflow that triggers only on `pull_request` reports nothing for the ref, and the queued pull request waits until the check times out instead of merging.
 - The queue merges by rebase, so a queued batch still lands as linear history. One entry lands as soon as its checks pass, and the merge limits cap a batch at five entries. A check has sixty minutes before the queue treats it as failed.
 - `gh pr merge` enqueues a pull request on a branch that requires the queue: no merge strategy is passed. With auto-merge off, the command enqueues only once the required checks have passed, and fails while they are still running.
@@ -30,8 +30,9 @@ Everything on the default branch arrives through a pull request, and a push stra
 
 - One approving review is required, and the author's own approval does not count.
 - A commit GitHub cannot attribute to an account needs one approval beyond that. Work pushed under an identity that is not linked to the account it belongs to takes a second review, so link the identity before the push.
-- The `validate` check is required: a pull request merges only when the `validate` run for its last commit has passed. A red, running or absent `validate` check blocks the merge.
-- The check is the job's name, not the workflow file's. A workflow named `validate` runs on every pull request and reports a job named `validate`.
+- The `validate` check and every organisation validate job are required checks: a pull request merges only when all of them pass for its last commit. A red, running or absent required check blocks the merge.
+- Each required check is the job's name, not the workflow file's. A workflow named `validate` runs on every pull request and reports one check per job.
+- An organisation job missing from the repository's `validate` workflow never reports its check, so the merge stays blocked until the repository adds it.
 - A job that a condition skips reports success and satisfies the check without running. A `paths` filter on the workflow's trigger is not that: the workflow never starts, the check stays pending, and the merge is blocked.
 - A branch behind the default branch does not need rebasing before it merges: the queue rebuilds the entry on the latest default branch and runs the check there.
 - A review that requests changes blocks the merge until that reviewer approves the pull request, or someone with write access dismisses the review.
